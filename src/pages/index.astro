@@ -1,24 +1,71 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { profile, skills, projects, experience } from '../data/profile';
+import {
+  profile,
+  skills,
+  projects,
+  experience,
+  impact,
+  certifications,
+} from '../data/profile';
+
+const featured = (projects.some((p) => p.featured)
+  ? projects.filter((p) => p.featured)
+  : projects
+).slice(0, 3);
 ---
 
 <Base>
   <section class="hero">
+    <p class="eyebrow">{profile.role} · {profile.location}</p>
     <h1>Hi, I'm {profile.name}.</h1>
-    <p class="lead">{profile.role} based in {profile.location}.</p>
-    <p>{profile.tagline}</p>
+    <p class="lead">{profile.tagline}</p>
     <p class="cta">
-      <a href="/projects/">See projects</a>
-      <a href="/resume/">Resume</a>
-      <a href={profile.links.github}>GitHub</a>
+      <a class="btn primary" href="/projects/">See projects</a>
+      <a class="btn" href="/resume/">Resume</a>
+      <a class="btn" href={profile.links.github}>GitHub</a>
     </p>
   </section>
+
+  {impact.length > 0 && (
+    <section id="impact" aria-label="Impact">
+      <ul class="stats">
+        {impact.map((s) => (
+          <li>
+            <span class="value">{s.value}</span>
+            <span class="label">{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section id="about">
     <h2>About</h2>
     {profile.about.map((para) => <p>{para}</p>)}
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <ol class="timeline">
+      {experience.map((job) => (
+        <li>
+          <p class="period">{job.period}</p>
+          <h3>{job.title} · {job.company}</h3>
+          <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
+          {job.stack && <ul class="tags">{job.stack.map((t) => <li>{t}</li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="projects">
+    <h2>Featured projects</h2>
+    <div class="grid">
+      {featured.map((p) => <ProjectCard project={p} />)}
+    </div>
+    <p><a href="/projects/">All projects</a></p>
   </section>
 
   <section id="skills">
@@ -35,27 +82,24 @@ import { profile, skills, projects, experience } from '../data/profile';
     </dl>
   </section>
 
-  <section id="projects">
-    <h2>Selected projects</h2>
-    {projects.slice(0, 3).map((p) => <ProjectCard project={p} />)}
-    <p><a href="/projects/">All projects</a></p>
-  </section>
-
-  <section id="experience">
-    <h2>Experience</h2>
-    {experience.map((job) => (
-      <div class="job">
-        <h3>{job.title} · {job.company}</h3>
-        <p class="muted">{job.period}</p>
-        <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
-      </div>
-    ))}
-  </section>
+  {certifications.length > 0 && (
+    <section id="certifications">
+      <h2>Certifications</h2>
+      <ul class="certs">
+        {certifications.map((c) => (
+          <li>
+            {c.link ? <a href={c.link}>{c.name}</a> : <span>{c.name}</span>}
+            <span class="muted"> · {c.issuer}, {c.year}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section id="contact">
     <h2>Contact</h2>
     <p>
-      The fastest way to reach me is
+      Open to platform and DevOps roles. The fastest way to reach me is{' '}
       {profile.links.linkedin
         ? <a href={profile.links.linkedin}>LinkedIn</a>
         : <a href={profile.links.github}>GitHub</a>}
@@ -65,17 +109,67 @@ import { profile, skills, projects, experience } from '../data/profile';
 </Base>
 
 <style>
-  .hero { padding-top: 3rem; }
-  .hero h1 { font-size: 2.4rem; margin-bottom: 0.25rem; }
-  .lead { font-size: 1.2rem; color: var(--muted); margin-top: 0; }
-  .cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero { padding-top: 3.5rem; }
+  .eyebrow { color: var(--accent); font-weight: 600; margin: 0; font-size: 0.95rem; }
+  .hero h1 { font-size: 2.6rem; margin: 0.25rem 0 0.5rem; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin-top: 0; max-width: 38rem; }
+  .cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .btn {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+    color: var(--fg);
+    background: var(--card);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn:hover { border-color: var(--accent); }
+
+  .stats {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+  }
+  .stats li {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem;
+    background: var(--card);
+  }
+  .stats .value { display: block; font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+  .stats .label { color: var(--muted); font-size: 0.9rem; }
+
+  .timeline { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+  .timeline > li { position: relative; padding: 0 0 1.5rem 1.25rem; }
+  .timeline > li::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 0.45rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .timeline .period { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .timeline h3 { margin: 0.1rem 0 0.25rem; }
+  .timeline ul:not(.tags) { margin: 0.25rem 0; padding-left: 1.1rem; }
+
+  .grid { display: grid; gap: 1rem; }
+  .grid :global(.card) { margin: 0; }
+
   .skills { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; }
   .skills dt { font-weight: 600; padding-top: 0.15rem; }
   .skills dd { margin: 0; }
   .skills .tags { margin: 0; }
-  .job h3 { margin-bottom: 0; }
-  .job .muted { margin-top: 0.1rem; }
+
+  .certs { padding-left: 1.1rem; }
+
   @media (max-width: 520px) {
+    .hero h1 { font-size: 2rem; }
     .skills { grid-template-columns: 1fr; }
     .skills dd { margin-bottom: 0.5rem; }
   }

@@ -27,12 +27,27 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Observability', items: ['Prometheus', 'Grafana'] },
 ];
 
+// Headline numbers shown under the hero. Keep each one honest and checkable.
+// Leave the list empty to hide the section.
+export const impact: { value: string; label: string }[] = [
+  // { value: '40%', label: 'cut in CI build time' },
+  // { value: '120+', label: 'Terraform modules maintained' },
+  // { value: '99.95%', label: 'uptime on the AKS platform' },
+];
+
+// Leave empty to hide the section. `link` can point to a Credly badge.
+export const certifications: { name: string; issuer: string; year: string; link?: string }[] = [
+  // { name: 'Azure Administrator Associate (AZ-104)', issuer: 'Microsoft', year: '2025' },
+  // { name: 'Certified Kubernetes Administrator (CKA)', issuer: 'CNCF', year: '2025' },
+];
+
 export type Project = {
   title: string;
   summary: string;
   stack: string[];
   repo?: string;
   link?: string;
+  featured?: boolean; // featured projects show on the home page (first three)
 };
 
 export const projects: Project[] = [
@@ -42,6 +57,7 @@ export const projects: Project[] = [
       'Static site built with Astro and deployed to GitHub Pages by a GitHub Actions workflow on every push to main.',
     stack: ['Astro', 'GitHub Actions', 'GitHub Pages'],
     repo: 'https://github.com/Ary3ndra/ary3ndra.github.io',
+    featured: true,
   },
   {
     title: 'TODO: your next project',
@@ -55,6 +71,7 @@ export type Job = {
   company: string;
   title: string;
   period: string;
+  stack?: string[];
   points: string[];
 };
 
