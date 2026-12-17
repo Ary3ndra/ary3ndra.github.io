@@ -1,0 +1,23 @@
+---
+import type { Project } from '../data/profile';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<article class="card">
+  <h3>{project.title}</h3>
+  <p>{project.summary}</p>
+  <ul class="tags">
+    {project.stack.map((s) => <li>{s}</li>)}
+  </ul>
+  {(project.repo || project.link) && (
+    <p>
+      {project.repo && <a href={project.repo}>Code</a>}
+      {project.repo && project.link && ' · '}
+      {project.link && <a href={project.link}>Live</a>}
+    </p>
+  )}
+</article>

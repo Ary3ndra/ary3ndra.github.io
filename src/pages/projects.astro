@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile, projects } from '../data/profile';
+---
+
+<Base title={`Projects | ${profile.name}`}>
+  <h1>Projects</h1>
+  <p class="muted">Infrastructure, pipelines and tooling I've built.</p>
+  {projects.map((p) => <ProjectCard project={p} />)}
+</Base>

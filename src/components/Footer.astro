@@ -1,0 +1,19 @@
+---
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="wrap">
+    <p class="muted">
+      © {year} {profile.name} ·
+      <a href={profile.links.github}>GitHub</a>
+      {profile.links.linkedin && <> · <a href={profile.links.linkedin}>LinkedIn</a></>}
+      · <a href="https://github.com/Ary3ndra/ary3ndra.github.io">Source</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer { margin-top: 4rem; border-top: 1px solid var(--line); padding: 1rem 0 2rem; font-size: 0.9rem; }
+</style>
