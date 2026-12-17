@@ -1,82 +1,346 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { profile, skills, projects, experience } from '../data/profile';
+import {
+  profile,
+  skills,
+  projects,
+  experience,
+  impact,
+  certifications,
+} from '../data/profile';
+
+const featured = (projects.some((p) => p.featured)
+  ? projects.filter((p) => p.featured)
+  : projects
+).slice(0, 3);
+
+const toolCount = skills.reduce((n, s) => n + s.items.length, 0);
+
+// Each section of the page is a stage in the pipeline.
+// A stage with no data is dropped, so nothing empty goes live.
+const stages = [
+  { id: 'checkout', name: 'Checkout', job: 'about', cmd: 'git clone github.com/Ary3ndra', meta: 'whoami', show: true },
+  { id: 'build', name: 'Build', job: 'skills', cmd: 'make toolchain', meta: `${skills.length} groups · ${toolCount} tools`, show: skills.length > 0 },
+  { id: 'test', name: 'Test', job: 'certifications', cmd: 'verify --certs', meta: `${certifications.length} passed`, show: certifications.length > 0 },
+  { id: 'deploy', name: 'Deploy', job: 'experience', cmd: 'kubectl rollout history career', meta: `${experience.length} ${experience.length === 1 ? 'environment' : 'environments'}`, show: experience.length > 0 },
+  { id: 'release', name: 'Release', job: 'projects', cmd: 'gh release list --featured', meta: `${featured.length} ${featured.length === 1 ? 'artifact' : 'artifacts'}`, show: featured.length > 0 },
+  { id: 'monitor', name: 'Monitor', job: 'impact', cmd: 'curl -s /metrics', meta: `${impact.length} metrics`, show: impact.length > 0 },
+  { id: 'notify', name: 'Notify', job: 'contact', cmd: 'notify --channel you', meta: 'ready', show: true },
+].filter((s) => s.show);
+
+const stage = Object.fromEntries(stages.map((s, i) => [s.id, { ...s, n: i + 1 }]));
 ---
 
 <Base>
-  <section class="hero">
+  <section class="run">
+    <p class="run-meta mono">
+      <span class="badge"><span class="dot" aria-hidden="true"></span>passed</span>
+      pipeline <strong>career</strong> · branch <strong>main</strong> · {stages.length} stages
+    </p>
     <h1>Hi, I'm {profile.name}.</h1>
-    <p class="lead">{profile.role} based in {profile.location}.</p>
-    <p>{profile.tagline}</p>
+    <p class="eyebrow">{profile.role} · {profile.location}</p>
+    <p class="lead">{profile.tagline}</p>
     <p class="cta">
-      <a href="/projects/">See projects</a>
-      <a href="/resume/">Resume</a>
-      <a href={profile.links.github}>GitHub</a>
+      <a class="btn primary" href="#release">See projects</a>
+      <a class="btn" href="/resume/">Resume</a>
+      <a class="btn" href={profile.links.github}>GitHub</a>
     </p>
   </section>
 
-  <section id="about">
-    <h2>About</h2>
-    {profile.about.map((para) => <p>{para}</p>)}
-  </section>
-
-  <section id="skills">
-    <h2>Skills</h2>
-    <dl class="skills">
-      {skills.map((s) => (
-        <>
-          <dt>{s.group}</dt>
-          <dd>
-            <ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul>
-          </dd>
-        </>
+  <nav class="graph" aria-label="Page sections as pipeline stages">
+    <ol>
+      {stages.map((s) => (
+        <li>
+          <a href={`#${s.id}`} data-stage={s.id}>
+            <span class="node" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M4 8.5l2.5 2.5L12 5.5" /></svg>
+            </span>
+            <span class="stage-name">{s.name}</span>
+            <span class="stage-job mono">{s.job}</span>
+          </a>
+        </li>
       ))}
-    </dl>
-  </section>
+    </ol>
+  </nav>
 
-  <section id="projects">
-    <h2>Selected projects</h2>
-    {projects.slice(0, 3).map((p) => <ProjectCard project={p} />)}
-    <p><a href="/projects/">All projects</a></p>
-  </section>
-
-  <section id="experience">
-    <h2>Experience</h2>
-    {experience.map((job) => (
-      <div class="job">
-        <h3>{job.title} · {job.company}</h3>
-        <p class="muted">{job.period}</p>
-        <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
+  <div class="jobs">
+    <section id="checkout" class="job">
+      <header class="job-head">
+        <span class="check" aria-hidden="true">✓</span>
+        <h2><span class="muted">Stage {stage.checkout.n}</span> {stage.checkout.name}</h2>
+        <span class="job-meta mono">{stage.checkout.meta}</span>
+      </header>
+      <div class="job-body">
+        <p class="cmd mono">$ {stage.checkout.cmd}</p>
+        {profile.about.map((para) => <p>{para}</p>)}
       </div>
-    ))}
-  </section>
+    </section>
 
-  <section id="contact">
-    <h2>Contact</h2>
-    <p>
-      The fastest way to reach me is
-      {profile.links.linkedin
-        ? <a href={profile.links.linkedin}>LinkedIn</a>
-        : <a href={profile.links.github}>GitHub</a>}
-      {profile.email && <> or <a href={`mailto:${profile.email}`}>{profile.email}</a></>}.
-    </p>
-  </section>
+    {stage.build && (
+      <section id="build" class="job">
+        <header class="job-head">
+          <span class="check" aria-hidden="true">✓</span>
+          <h2><span class="muted">Stage {stage.build.n}</span> {stage.build.name}</h2>
+          <span class="job-meta mono">{stage.build.meta}</span>
+        </header>
+        <div class="job-body">
+          <p class="cmd mono">$ {stage.build.cmd}</p>
+          <dl class="skills">
+            {skills.map((s) => (
+              <>
+                <dt>{s.group}</dt>
+                <dd><ul class="tags">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+              </>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )}
+
+    {stage.test && (
+      <section id="test" class="job">
+        <header class="job-head">
+          <span class="check" aria-hidden="true">✓</span>
+          <h2><span class="muted">Stage {stage.test.n}</span> {stage.test.name}</h2>
+          <span class="job-meta mono">{stage.test.meta}</span>
+        </header>
+        <div class="job-body">
+          <p class="cmd mono">$ {stage.test.cmd}</p>
+          <ul class="results">
+            {certifications.map((c) => (
+              <li>
+                <span class="pass mono">PASS</span>
+                {c.link ? <a href={c.link}>{c.name}</a> : <span>{c.name}</span>}
+                <span class="muted"> · {c.issuer}, {c.year}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {stage.deploy && (
+      <section id="deploy" class="job">
+        <header class="job-head">
+          <span class="check" aria-hidden="true">✓</span>
+          <h2><span class="muted">Stage {stage.deploy.n}</span> {stage.deploy.name}</h2>
+          <span class="job-meta mono">{stage.deploy.meta}</span>
+        </header>
+        <div class="job-body">
+          <p class="cmd mono">$ {stage.deploy.cmd}</p>
+          <ol class="timeline">
+            {experience.map((job) => (
+              <li>
+                <p class="period mono">{job.period}</p>
+                <h3>{job.title} · {job.company}</h3>
+                <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
+                {job.stack && <ul class="tags">{job.stack.map((t) => <li>{t}</li>)}</ul>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
+    {stage.release && (
+      <section id="release" class="job">
+        <header class="job-head">
+          <span class="check" aria-hidden="true">✓</span>
+          <h2><span class="muted">Stage {stage.release.n}</span> {stage.release.name}</h2>
+          <span class="job-meta mono">{stage.release.meta}</span>
+        </header>
+        <div class="job-body">
+          <p class="cmd mono">$ {stage.release.cmd}</p>
+          <div class="grid">{featured.map((p) => <ProjectCard project={p} />)}</div>
+          <p><a href="/projects/">All projects</a></p>
+        </div>
+      </section>
+    )}
+
+    {stage.monitor && (
+      <section id="monitor" class="job">
+        <header class="job-head">
+          <span class="check" aria-hidden="true">✓</span>
+          <h2><span class="muted">Stage {stage.monitor.n}</span> {stage.monitor.name}</h2>
+          <span class="job-meta mono">{stage.monitor.meta}</span>
+        </header>
+        <div class="job-body">
+          <p class="cmd mono">$ {stage.monitor.cmd}</p>
+          <ul class="stats">
+            {impact.map((s) => (
+              <li>
+                <span class="value">{s.value}</span>
+                <span class="label">{s.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section id="notify" class="job">
+      <header class="job-head">
+        <span class="check" aria-hidden="true">✓</span>
+        <h2><span class="muted">Stage {stage.notify.n}</span> {stage.notify.name}</h2>
+        <span class="job-meta mono">{stage.notify.meta}</span>
+      </header>
+      <div class="job-body">
+        <p class="cmd mono">$ {stage.notify.cmd}</p>
+        <p>
+          Open to platform and DevOps roles. The fastest way to reach me is{' '}
+          {profile.links.linkedin
+            ? <a href={profile.links.linkedin}>LinkedIn</a>
+            : <a href={profile.links.github}>GitHub</a>}
+          {profile.email && <> or <a href={`mailto:${profile.email}`}>{profile.email}</a></>}.
+        </p>
+      </div>
+    </section>
+  </div>
 </Base>
 
+<script>
+  // Highlight the stage in view, like a running job in a CI graph.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('.graph a[data-stage]')].map((a) => [
+      a.dataset.stage,
+      a,
+    ]),
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        const a = links.get(e.target.id);
+        if (!a) continue;
+        a.setAttribute('aria-current', 'step');
+        // On narrow screens the graph scrolls sideways: keep the active stage in view.
+        const graph = a.closest<HTMLElement>('.graph');
+        const li = a.parentElement;
+        if (graph && li && graph.scrollWidth > graph.clientWidth) {
+          graph.scrollTo({ left: li.offsetLeft - graph.clientWidth / 2 + li.offsetWidth / 2, behavior: 'smooth' });
+        }
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('.job').forEach((s) => observer.observe(s));
+</script>
+
 <style>
-  .hero { padding-top: 3rem; }
-  .hero h1 { font-size: 2.4rem; margin-bottom: 0.25rem; }
-  .lead { font-size: 1.2rem; color: var(--muted); margin-top: 0; }
-  .cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .mono { font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace; }
+  .muted { color: var(--muted); font-weight: 500; }
+
+  /* Run summary (hero) */
+  .run { padding-top: 3rem; }
+  .run-meta { font-size: 0.85rem; color: var(--muted); margin: 0 0 1rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .run-meta strong { color: var(--fg); font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    color: var(--ok); border: 1px solid var(--ok); border-radius: 999px;
+    padding: 0.05rem 0.55rem; font-weight: 600;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .run h1 { font-size: 2.6rem; margin: 0; }
+  .eyebrow { color: var(--accent); font-weight: 600; margin: 0.25rem 0 0.5rem; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin-top: 0; max-width: 38rem; }
+  .cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .btn {
+    border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 1rem;
+    text-decoration: none; color: var(--fg); background: var(--card);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn:hover { border-color: var(--accent); }
+
+  /* Pipeline graph */
+  .graph {
+    position: sticky; top: 3.5rem; z-index: 1;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    margin: 2.5rem -1.25rem 0; padding: 0.9rem 1.25rem 0.7rem;
+    overflow-x: auto; scrollbar-width: thin;
+  }
+  .graph ol { list-style: none; margin: 0; padding: 0; display: flex; min-width: max-content; }
+  .graph li { position: relative; flex: 1 0 5.5rem; text-align: center; }
+  .graph li + li::before {
+    content: ''; position: absolute; top: 0.8rem; right: calc(50% + 0.95rem); left: calc(-50% + 0.95rem);
+    height: 2px; background: var(--ok); opacity: 0.6;
+  }
+  .graph a { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; text-decoration: none; color: var(--fg); }
+  .node {
+    width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--ok); transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .node svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: var(--bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .stage-name { font-size: 0.82rem; font-weight: 600; }
+  .stage-job { font-size: 0.7rem; color: var(--muted); }
+  .graph a:hover .node, .graph a[aria-current] .node {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent);
+    transform: scale(1.08);
+  }
+  .graph a[aria-current] .stage-name { color: var(--ok); }
+
+  /* Jobs */
+  .jobs { margin-top: 1.75rem; display: grid; gap: 1.25rem; }
+  .job { border: 1px solid var(--line); border-radius: 10px; background: var(--card); scroll-margin-top: 9rem; overflow: hidden; }
+  .job-head {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.65rem 1rem; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--line) 35%, var(--card));
+  }
+  .check {
+    width: 1.25rem; height: 1.25rem; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 0.75rem; font-weight: 700;
+    color: var(--bg); background: var(--ok);
+  }
+  .job-head h2 {
+    margin: 0; font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--fg);
+  }
+  .job-head h2 .muted { font-size: 0.85rem; margin-right: 0.3rem; }
+  .job-meta { margin-left: auto; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+  .job-body { padding: 0.25rem 1.1rem 0.75rem; }
+  .cmd { font-size: 0.82rem; color: var(--muted); margin: 0.75rem 0 0.5rem; }
+
   .skills { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; }
   .skills dt { font-weight: 600; padding-top: 0.15rem; }
   .skills dd { margin: 0; }
   .skills .tags { margin: 0; }
-  .job h3 { margin-bottom: 0; }
-  .job .muted { margin-top: 0.1rem; }
-  @media (max-width: 520px) {
+
+  .results { list-style: none; padding: 0; margin: 0.25rem 0; }
+  .results li { padding: 0.3rem 0; }
+  .pass { font-size: 0.72rem; font-weight: 700; color: var(--ok); border: 1px solid var(--ok); border-radius: 4px; padding: 0 0.35rem; margin-right: 0.5rem; }
+
+  .timeline { list-style: none; padding: 0; margin: 0.25rem 0 0; border-left: 2px solid var(--line); }
+  .timeline > li { position: relative; padding: 0 0 1.25rem 1.25rem; }
+  .timeline > li:last-child { padding-bottom: 0.25rem; }
+  .timeline > li::before {
+    content: ''; position: absolute; left: -7px; top: 0.4rem;
+    width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+  }
+  .period { margin: 0; color: var(--muted); font-size: 0.82rem; }
+  .timeline h3 { margin: 0.1rem 0 0.25rem; font-size: 1.05rem; }
+  .timeline ul:not(.tags) { margin: 0.25rem 0; padding-left: 1.1rem; }
+
+  .grid { display: grid; gap: 0.9rem; }
+  .grid :global(.card) { margin: 0; background: var(--bg); }
+
+  .stats {
+    list-style: none; padding: 0; margin: 0.25rem 0 0.5rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.9rem;
+  }
+  .stats li { border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 0.9rem; background: var(--bg); }
+  .stats .value { display: block; font-size: 1.7rem; font-weight: 700; color: var(--ok); }
+  .stats .label { color: var(--muted); font-size: 0.88rem; }
+
+  @media (max-width: 560px) {
+    .run h1 { font-size: 2rem; }
     .skills { grid-template-columns: 1fr; }
     .skills dd { margin-bottom: 0.5rem; }
+    .job-meta { display: none; }
+    .graph li { flex-basis: 4.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node { transition: none; }
   }
 </style>
