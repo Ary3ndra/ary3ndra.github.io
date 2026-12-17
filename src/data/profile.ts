@@ -13,13 +13,13 @@ export const profile = {
     linkedin: '', // e.g. 'https://www.linkedin.com/in/your-handle'
   },
   about: [
-    'TODO: two or three sentences about what you work on today.',
-    'TODO: what kind of platform or DevOps role you are looking for next.',
+    'I run Azure infrastructure in production. My day covers uptime, incident response, Azure Virtual Desktop, health checks and reporting, and automating the requests that keep coming back.',
+    'Next, I want a platform or DevOps role where I build infrastructure with code and pipelines, not only keep it running.',
   ],
 };
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Cloud', items: ['Azure', 'AWS'] },
+  { group: 'Cloud', items: ['Azure', 'Azure Virtual Desktop', 'AWS'] },
   { group: 'Infrastructure as Code', items: ['Terraform'] },
   { group: 'CI/CD', items: ['GitHub Actions', 'Azure DevOps'] },
   { group: 'Containers', items: ['Docker', 'Kubernetes'] },
@@ -80,8 +80,13 @@ export const experience: Job[] = [
     company: 'TODO: Company',
     title: 'DevOps Engineer',
     period: '20XX to present',
+    stack: ['Azure', 'Azure Virtual Desktop'],
     points: [
-      'TODO: one line per achievement, start with a verb, include a number where you can.',
+      'Keep production Azure workloads available through daily health checks, alert response and uptime reporting.',
+      'Triage and resolve production incidents from first alert to closure.',
+      'Maintain the Azure Virtual Desktop environment that end users work in every day.',
+      'Automate recurring operational requests so they stop needing manual work.',
+      'Write process documentation and runbooks when the team adopts new technology.',
     ],
   },
 ];
